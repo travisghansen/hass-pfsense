@@ -3,6 +3,7 @@ note that the xmlrpc api only allows a single request to be handled at a time
 likely via some sort of mutex.
 """
 
+import base64
 import json
 import logging
 import re
@@ -630,7 +631,7 @@ unlock($xmlrpclockkey);
 
 require_once '/etc/inc/service-utils.inc';
 
-$data = json_decode('{}', true);
+$data = json_decode(base64_decode('{}'), true);
 $service_name = $data["service_name"];
 $service = $data["service"];
 if (!$service) {{
@@ -660,12 +661,14 @@ else {{
 }}
 
 """.format(
-            json.dumps(
-                {
-                    "service_name": service_name,
-                    "service": service,
-                }
-            )
+            base64.b64encode(
+                json.dumps(
+                    {
+                        "service_name": service_name,
+                        "service": service,
+                    }
+                ).encode("utf-8")
+            ).decode("ascii")
         )
         response = self._exec_php(script)
         return response["data"]
